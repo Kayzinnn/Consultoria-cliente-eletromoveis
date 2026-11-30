@@ -197,6 +197,10 @@ td.pos, .pos { color: var(--verde) !important; } td.neg, .neg { color: var(--ver
 .tab-mov td.memo { min-width: 0; width: 34%; }
 .tab-mov { table-layout: fixed; }
 .tab-mov td { overflow: hidden; text-overflow: ellipsis; }
-.tab-mov th:nth-child(1) { width: 112px; } .tab-mov th:nth-child(2) { width: 17%; } .tab-mov th:nth-child(3) { width: 17%; }
-.tab-mov th:nth-child(4) { width: 18%; } .tab-mov th:nth-child(6) { width: 110px; }
-.tab-mov td.memo { width: auto; word-break: break-word; }
+.tab-mov { min-width: 100%; }
+.tab-mov td.memo { word-break: break-word; }
+.tab-mov th { overflow: hidden; text-overflow: ellipsis; padding-right: 18px; }
+.tab-mov .alca { position: absolute; top: 0; right: 0; width: 10px; height: 100%; cursor: col-resize; z-index: 4; }
+.tab-mov .alca::after { content: ""; position: absolute; right: 0; top: 25%; height: 50%; width: 1px; background: var(--borda); }
+.tab-mov th:hover .alca::after, .tab-mov .alca.ativa::after { background: var(--azul); width: 3px; }
+body.redimensionando, body.redimensionando * { cursor: col-resize !important; user-select: none; }

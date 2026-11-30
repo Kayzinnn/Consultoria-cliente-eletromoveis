@@ -648,15 +648,47 @@
       }).sort((a, b) => X.d[b] - X.d[a] || a - b);
       const tot = sel.reduce((s2, i) => s2 + X.v[i], 0);
       $("#movsub").textContent = `${sel.length} movimentos · soma ${brl(tot)}${sel.length > 400 ? " · mostrando os 400 mais recentes" : ""}`;
-      $("#tmov").innerHTML = `<table class="tab-mov"><thead><tr><th>Data</th><th>Conta</th><th>Tipo</th><th>Contraparte</th><th>Texto do banco</th><th>Valor</th></tr></thead><tbody>
+      const larg = largurasMov();
+      const cab = ["Data", "Conta", "Tipo", "Contraparte", "Texto do banco", "Valor"];
+      $("#tmov").innerHTML = `<table class="tab-mov" style="width:${larg.reduce((a, b) => a + b, 0)}px">
+        <colgroup>${larg.map((w) => `<col style="width:${w}px">`).join("")}</colgroup>
+        <thead><tr>${cab.map((t, k) => `<th>${t}<span class="alca" data-col="${k}" title="Arraste para mudar a largura · duplo clique volta ao padrão"></span></th>`).join("")}</tr></thead><tbody>
         ${sel.slice(0, 400).map((i) => { const ct = B.contas[X.c[i]], v = X.v[i]; return `<tr><td>${dataBR(X.d[i])}</td><td>${esc(ct.apelido)}</td>
           <td>${esc(cat(i))}${X.interna[i] ? ' <span class="selo neutro">entre contas</span>' : ""}</td><td>${esc(dic.contraparte[X.contraparte[i]])}</td>
           <td class="memo">${esc(dic.memo[X.memo[i]])}</td>
           <td class="${v >= 0 ? "pos" : "neg"}">${brl(v)}</td></tr>`; }).join("")}</tbody></table>`;
     };
+    // arrastar a borda do cabeçalho muda a largura da coluna (fica salvo neste navegador)
+    $("#tmov").onpointerdown = (e) => {
+      const alca = e.target.closest(".alca"); if (!alca) return;
+      e.preventDefault();
+      const k = +alca.dataset.col, tab = $("#tmov table"), col = tab.querySelectorAll("col")[k];
+      const larg = largurasMov(), x0 = e.clientX, w0 = larg[k];
+      alca.classList.add("ativa"); document.body.classList.add("redimensionando");
+      const mover = (ev) => {
+        larg[k] = Math.max(60, Math.round(w0 + ev.clientX - x0));
+        col.style.width = larg[k] + "px"; tab.style.width = larg.reduce((a, b) => a + b, 0) + "px";
+      };
+      const soltar = () => {
+        window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar);
+        alca.classList.remove("ativa"); document.body.classList.remove("redimensionando");
+        try { localStorage.setItem("bi_colmov", JSON.stringify(larg)); } catch (err) { /* ok */ }
+      };
+      window.addEventListener("pointermove", mover); window.addEventListener("pointerup", soltar);
+    };
+    $("#tmov").ondblclick = (e) => {
+      if (!e.target.closest(".alca")) return;
+      try { localStorage.removeItem("bi_colmov"); } catch (err) { /* ok */ }
+      desenhaMov();
+    };
     $("#fcat").onchange = (e) => { ui_b.categoria = e.target.value; desenhaMov(); };
     $("#fbusca").oninput = (e) => { ui_b.busca = e.target.value; desenhaMov(); };
     desenhaMov();
+  }
+  const LARG_MOV = [110, 190, 200, 220, 320, 120];
+  function largurasMov() {
+    try { const v = JSON.parse(localStorage.getItem("bi_colmov")); if (Array.isArray(v) && v.length === LARG_MOV.length && v.every((x) => x >= 60)) return v; } catch (e) { /* sem armazenamento */ }
+    return LARG_MOV.slice();
   }
   function rotuloPeriodoCal() {
     const anos = [...M.estado.anos].sort(), ms = [...M.estado.meses].sort((a, b) => a - b);
