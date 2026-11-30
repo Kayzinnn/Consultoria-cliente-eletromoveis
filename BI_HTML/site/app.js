@@ -174,8 +174,8 @@
       xAxis: { type: "category", data: meses.map(([y, m]) => `${MES[m - 1]}/${String(y).slice(2)}`), axisLine: { lineStyle: { color: "#E6E8EF" } }, axisTick: { show: false }, axisLabel: { color: "#6B7280" } },
       yAxis: { type: "value", splitLine: { lineStyle: { color: "#F0F1F5" } }, axisLabel: { color: "#9CA3AF", formatter: (v) => nf0.format(v / 1000) + " mil" } },
       series: [
-        { name: "Vendas", type: "bar", data: v12.map((x) => Math.round(x.rl)), itemStyle: { color: "#4F6BED", borderRadius: [6, 6, 0, 0] }, barMaxWidth: 26 },
-        { name: "Lucro", type: "bar", data: v12.map((x) => Math.round(x.res)), itemStyle: { color: "#1B2440", borderRadius: [6, 6, 0, 0] }, barMaxWidth: 26 },
+        { name: "Vendas", type: "bar", data: v12.map((x) => Math.round(x.rl)), itemStyle: { color: "#3E7B4F", borderRadius: [6, 6, 0, 0] }, barMaxWidth: 26 },
+        { name: "Lucro", type: "bar", data: v12.map((x) => Math.round(x.res)), itemStyle: { color: "#24472F", borderRadius: [6, 6, 0, 0] }, barMaxWidth: 26 },
       ],
     });
 
@@ -192,21 +192,21 @@
     let acum = 0; const base = [], val = [], cores = [], nomes = [];
     itens.forEach(([k, o]) => {
       const v = o.v / 1000; nomes.push(k);
-      if (v >= 0) { base.push(acum); val.push(v); cores.push("#4F6BED"); acum += v; }
-      else { acum += v; base.push(acum); val.push(-v); cores.push("#E8A47C"); }
+      if (v >= 0) { base.push(acum); val.push(v); cores.push("#3E7B4F"); acum += v; }
+      else { acum += v; base.push(acum); val.push(-v); cores.push("#C9CFD8"); }
     });
-    nomes.push("Lucro"); base.push(Math.min(0, acum)); val.push(Math.abs(acum)); cores.push(acum >= 0 ? "#15803D" : "#B91C1C");
+    nomes.push("Lucro"); base.push(Math.min(0, acum)); val.push(Math.abs(acum)); cores.push(acum >= 0 ? "#24472F" : "#B91C1C");
     const gc = novoGrafico($("#gcasc"));
     gc.setOption({
       textStyle: { fontFamily: "Manrope" },
       grid: { left: 8, right: 48, top: 8, bottom: 8, containLabel: true },
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (p) => { const i = p[0].dataIndex; const sinal = cores[i] === "#E8A47C" ? -1 : 1; return `${esc(nomes[i])}<br><b>${brl(sinal * val[i] * 1000 * (i === nomes.length - 1 ? Math.sign(acum) || 1 : 1))}</b>`; } },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: (p) => { const i = p[0].dataIndex; const sinal = cores[i] === "#C9CFD8" ? -1 : 1; return `${esc(nomes[i])}<br><b>${brl(sinal * val[i] * 1000 * (i === nomes.length - 1 ? Math.sign(acum) || 1 : 1))}</b>`; } },
       yAxis: { type: "category", inverse: true, data: nomes, axisTick: { show: false }, axisLine: { lineStyle: { color: "#E6E8EF" } }, axisLabel: { color: "#374151", fontWeight: 600, fontSize: 12 } },
       xAxis: { type: "value", splitLine: { lineStyle: { color: "#F0F1F5" } }, axisLabel: { color: "#9CA3AF", formatter: (v) => nf0.format(v) } },
       series: [
         { type: "bar", stack: "t", data: base, itemStyle: { color: "transparent" }, emphasis: { disabled: true }, tooltip: { show: false } },
         { type: "bar", stack: "t", data: val.map((v, i) => ({ value: v, itemStyle: { color: cores[i], borderRadius: 4 } })), barMaxWidth: 22,
-          label: { show: true, position: "right", color: "#374151", fontWeight: 700, fontSize: 11, formatter: (p) => nf0.format(cores[p.dataIndex] === "#E8A47C" ? -p.value : p.value) } },
+          label: { show: true, position: "right", color: "#374151", fontWeight: 700, fontSize: 11, formatter: (p) => nf0.format(cores[p.dataIndex] === "#C9CFD8" ? -p.value : p.value) } },
       ],
     });
 
@@ -304,7 +304,7 @@
       <div class="grafico" id="gmeta" style="height:${Math.max(220, 64 * linhas.length + 60)}px"></div>
       <div class="rolagem mt"><table><thead><tr><th>Filial</th><th>Meta do mês</th><th>Vendido até ${dataBR(c.ref).slice(0, 5)}</th><th>% da meta</th><th>Ritmo projetado</th><th>Desvio do ritmo</th></tr></thead><tbody>
       ${[...linhas, tot].map((x) => `<tr class="${x === tot ? "total" : ""}"><td>${esc(x.nome)}</td><td>${brl(x.meta)}</td><td>${brl(x.vendido)}</td>
-        <td>${pct(x.ating)} <span class="progresso"><span style="width:${Math.min(100, 100 * (x.ating || 0))}%;background:${x.desvio >= 0 ? "#15803D" : "#4F6BED"}"></span></span></td>
+        <td>${pct(x.ating)} <span class="progresso"><span style="width:${Math.min(100, 100 * (x.ating || 0))}%;background:${x.desvio >= 0 ? "#3E7B4F" : "#F29A38"}"></span></span></td>
         <td>${brl(x.ritmo)}</td><td><span class="meta-faixa ${x.desvio >= 0 ? "ok" : "nao"}">${x.desvio >= 0 ? "+ " : "- "}${brl(Math.abs(x.desvio))} (${pctS(div(x.desvio, x.meta))})</span></td></tr>`).join("")}
       </tbody></table></div>`}</div>`;
     if (!linhas.length) return;
@@ -318,9 +318,9 @@
       xAxis: { type: "value", splitLine: { lineStyle: { color: "#F0F1F5" } }, axisLabel: { color: "#9CA3AF", formatter: (v) => nf0.format(v / 1000) + " mil" } },
       yAxis: { type: "category", data: nomes, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: "#111827", fontWeight: 700 } },
       series: [
-        { name: "Ritmo projetado", type: "bar", itemStyle: { color: "#BBF7D0" }, data: L.map((x) => ({ value: Math.round(x.ritmo), itemStyle: { color: x.desvio >= 0 ? "#BBF7D0" : "#FED7AA", borderRadius: 6 } })), barGap: "-100%", barWidth: 26 },
-        { name: "Vendido", type: "bar", data: L.map((x) => Math.round(x.vendido)), itemStyle: { color: "#4F6BED", borderRadius: 6 }, barWidth: 26 },
-        { name: "Meta", type: "scatter", symbol: "rect", symbolSize: [4, 38], data: L.map((x) => Math.round(x.meta)), itemStyle: { color: "#1B2440" }, z: 5 },
+        { name: "Ritmo projetado", type: "bar", itemStyle: { color: "#CFE3D4" }, data: L.map((x) => ({ value: Math.round(x.ritmo), itemStyle: { color: x.desvio >= 0 ? "#CFE3D4" : "#FBD9B0", borderRadius: 6 } })), barGap: "-100%", barWidth: 26 },
+        { name: "Vendido", type: "bar", data: L.map((x) => Math.round(x.vendido)), itemStyle: { color: "#3E7B4F", borderRadius: 6 }, barWidth: 26 },
+        { name: "Meta", type: "scatter", symbol: "rect", symbolSize: [4, 38], data: L.map((x) => Math.round(x.meta)), itemStyle: { color: "#F29A38" }, z: 5 },
       ],
     });
   }
@@ -512,6 +512,159 @@
     render();
   }
 
+
+  // ---------- BANCOS (extratos OFX/PDF) ----------
+  const ui_b = { categoria: "__sem_saque", busca: "" };
+  function paginaBancos(c) {
+    const pg = $("#pagina");
+    const B = M.D.bancos;
+    if (!B || !B.mov || !B.mov.d.length) {
+      $("#cards").innerHTML = "";
+      pg.innerHTML = `<div class="bloco vazio">Ainda não há extratos no banco de dados.<br>Rode <b>python atualizar_extratos.py</b> e depois <b>python BI_HTML\\exportar_dados.py</b>.</div>`;
+      return;
+    }
+    const X = B.mov, S = B.saldos, dic = X.dic;
+    // contas no filtro de filial (pela loja da conta)
+    const lojasSel = new Set([...M.estado.lojas].map((i) => M.dic.loja[i]));
+    const todas = M.estado.lojas.size === M.dic.loja.length;
+    const contaOk = B.contas.map((ct) => todas || lojasSel.has(ct.loja));
+    // período: todos os dias dos meses filtrados
+    let ini = null, fim = null;
+    for (let k = 0; k < M.TAM; k++) if (c.cal[k]) { const d = k + M.BASE; if (ini === null) ini = d; fim = d; }
+    const naData = (d) => { const k = d - M.BASE; return k >= 0 && k < M.TAM && c.cal[k]; };
+    const cat = (i) => dic.categoria[X.categoria[i]];
+    const ehSaque = (i) => cat(i).startsWith("Pix Saque");
+    const idx = [];
+    let ultimo = null;
+    for (let i = 0; i < X.d.length; i++) {
+      if (!contaOk[X.c[i]] || !naData(X.d[i])) continue;
+      idx.push(i); if (ultimo === null || X.d[i] > ultimo) ultimo = X.d[i];
+    }
+    if (ultimo !== null) $("#subtitulo").textContent = `Período: ${rotuloPeriodoCal()} · extratos até ${dataBR(ultimo)} · ${B.contas.filter((_, k) => contaOk[k]).length} contas`;
+    // saldos por conta: último saldo informado até uma data
+    const saldoAte = (k, d) => {
+      let best = null, bd = -Infinity, bt = -1;
+      const ordem = { anterior: 0, dia: 1, final: 2 };
+      for (let j = 0; j < S.d.length; j++) {
+        if (S.c[j] !== k || S.d[j] > d) continue;
+        if (S.d[j] > bd || (S.d[j] === bd && ordem[S.tipo[j]] > bt)) { best = S.saldo[j]; bd = S.d[j]; bt = ordem[S.tipo[j]]; }
+      }
+      return best;
+    };
+    const porConta = B.contas.map((ct, k) => ({ ct, k, ent: 0, sai: 0, interna: 0, saque: 0, n: 0 }));
+    const porCat = new Map();
+    let ent = 0, sai = 0, socios = 0, emprest = 0, tarifas = 0, saqueVol = 0;
+    for (const i of idx) {
+      const v = X.v[i], pc = porConta[X.c[i]], ca = cat(i);
+      pc.n++;
+      if (X.interna[i]) { pc.interna += v; continue; }
+      if (ehSaque(i)) { pc.saque += v; if (v > 0) saqueVol += v; continue; }
+      if (v >= 0) { ent += v; pc.ent += v; } else { sai += v; pc.sai += v; }
+      const o = porCat.get(ca) || { ent: 0, sai: 0, n: 0 }; if (v >= 0) o.ent += v; else o.sai += v; o.n++; porCat.set(ca, o);
+      if (ca.startsWith("Retirada")) socios += -v;
+      if (ca === "Parcela de empréstimo") emprest += -v;
+      if (ca === "Tarifa bancária" || ca.startsWith("Taxa/aluguel")) tarifas += -v;
+    }
+    const contasVis = porConta.filter((p) => contaOk[p.k]);
+    contasVis.forEach((p) => {
+      p.sf = fim !== null ? saldoAte(p.k, fim) : null;
+      p.si = ini !== null ? saldoAte(p.k, ini - 1) : null;
+      // sem saldo antes do período (ex.: PDF começa no dia 1): saldo final menos o que movimentou
+      if (p.si === null && p.sf !== null) p.si = p.sf - (p.ent + p.sai + p.interna + p.saque);
+    });
+    const somaSi = contasVis.reduce((s, p) => s + (p.si || 0), 0), somaSf = contasVis.reduce((s, p) => s + (p.sf || 0), 0);
+
+    $("#cards").innerHTML =
+      card("Saldo nas contas", brlC(somaSf), undefined, true, pct, `${somaSf - somaSi >= 0 ? "subiu " : "caiu "}${brlC(Math.abs(somaSf - somaSi))} no período`) +
+      card("Entradas", brlC(ent), undefined, true, pct, "Pix, cartão (Rede) e outros créditos") +
+      card("Saídas", brlC(-sai), undefined, true, pct, "boletos, Pix, débitos, impostos…") +
+      card("Retiradas dos sócios", brlC(socios), undefined, true, pct, `${pct(div(socios, -sai))} das saídas`) +
+      card("Parcelas de empréstimo", brlC(emprest), undefined, true, pct, "capital de giro") +
+      card("Tarifas e maquininha", brlC(tarifas), undefined, true, pct, saqueVol ? `Pix Saque fora das contas: ${brlC(saqueVol)}` : "tarifas bancárias e aluguel da Rede");
+
+    pg.innerHTML = `
+      <div class="grade g-2">
+        <div class="bloco"><h2>Saldo total nas contas</h2><p class="sub">Soma dos saldos informados pelos bancos, dia a dia</p><div class="grafico" id="gsaldo"></div></div>
+        <div class="bloco"><h2>Para onde foi o dinheiro do banco</h2><p class="sub">Saídas por tipo (sem transferências entre contas e sem Pix Saque)</p><div class="grafico" id="gcat"></div></div>
+      </div>
+      <div class="bloco mt"><h2>Saldo por conta</h2><p class="sub">Transferências entre contas do grupo e Pix Saque ficam em colunas próprias, fora de entradas e saídas</p><div class="rolagem" id="tcontas"></div></div>
+      <div class="bloco mt"><div class="bloco-topo"><div><h2>Movimentos</h2><p class="sub" style="margin:0" id="movsub"></p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><select id="fcat" class="campo"></select><input id="fbusca" class="campo" placeholder="Buscar no texto do banco ou contraparte"></div></div>
+        <div class="rolagem alta" id="tmov"></div></div>`;
+
+    // saldo diário total
+    if (ini !== null && ultimo !== null) {
+      const dias = [], tot = [];
+      const primeiro = Math.min(...S.d.filter((_, j) => contaOk[S.c[j]] && naData(S.d[j]))) ;
+      for (let d = Number.isFinite(primeiro) ? primeiro : ini; d <= ultimo; d++) {
+        if (!naData(d)) continue;
+        let t = 0, tem = false;
+        for (const p of contasVis) { const v = saldoAte(p.k, d); if (v !== null) { t += v; tem = true; } }
+        if (tem) { dias.push(dataBR(d).slice(0, 5)); tot.push(Math.round(t)); }
+      }
+      const g = novoGrafico($("#gsaldo"));
+      g.setOption({
+        textStyle: { fontFamily: "Manrope" }, grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
+        tooltip: { trigger: "axis", valueFormatter: (v) => brl(v) },
+        xAxis: { type: "category", data: dias, boundaryGap: false, axisTick: { show: false }, axisLine: { lineStyle: { color: "#E6E8EF" } }, axisLabel: { color: "#6B7280" } },
+        yAxis: { type: "value", splitLine: { lineStyle: { color: "#F0F1F5" } }, axisLabel: { color: "#9CA3AF", formatter: (v) => nf0.format(v / 1000) + " mil" } },
+        series: [{ type: "line", data: tot, smooth: true, symbol: "none", lineStyle: { color: "#3E7B4F", width: 3 }, areaStyle: { color: "rgba(62,123,79,.12)" } }],
+      });
+    }
+    // saídas por categoria
+    const cats = [...porCat.entries()].filter(([, o]) => o.sai < 0).sort((a, b) => a[1].sai - b[1].sai);
+    const gc = novoGrafico($("#gcat"));
+    gc.setOption({
+      textStyle: { fontFamily: "Manrope" }, grid: { left: 8, right: 60, top: 8, bottom: 8, containLabel: true },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v) => brl(v) },
+      yAxis: { type: "category", inverse: true, data: cats.map(([k]) => k), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: "#374151", fontWeight: 600 } },
+      xAxis: { type: "value", splitNumber: 3, splitLine: { lineStyle: { color: "#F0F1F5" } }, axisLabel: { color: "#9CA3AF", formatter: (v) => nf0.format(v / 1000) + " mil" } },
+      series: [{ type: "bar", data: cats.map(([, o]) => Math.round(-o.sai)), barMaxWidth: 20, itemStyle: { color: "#3E7B4F", borderRadius: 4 },
+        label: { show: true, position: "right", color: "#374151", fontWeight: 700, fontSize: 11, formatter: (p) => nf0.format(p.value) } }],
+    });
+    // tabela por conta
+    const lin = (nome, banco, loja, p, cls = "") => `<tr class="${cls}"><td>${esc(nome)}</td><td>${esc(banco)}</td><td>${esc(loja)}</td>
+      <td>${p.si === null ? "—" : brl(p.si)}</td><td class="pos">${brl(p.ent)}</td><td class="neg">${brl(p.sai)}</td>
+      <td>${brl(p.interna)}</td><td>${brl(p.saque)}</td><td><b>${p.sf === null ? "—" : brl(p.sf)}</b></td></tr>`;
+    const T = contasVis.reduce((t, p) => ({ si: t.si + (p.si || 0), ent: t.ent + p.ent, sai: t.sai + p.sai, interna: t.interna + p.interna, saque: t.saque + p.saque, sf: t.sf + (p.sf || 0) }), { si: 0, ent: 0, sai: 0, interna: 0, saque: 0, sf: 0 });
+    $("#tcontas").innerHTML = `<table><thead><tr><th>Conta</th><th>Banco</th><th>Loja</th><th>Saldo inicial</th><th>Entradas</th><th>Saídas</th><th>Entre contas</th><th>Pix Saque</th><th>Saldo final</th></tr></thead><tbody>
+      ${contasVis.sort((a, b) => (b.sf || 0) - (a.sf || 0)).map((p) => lin(p.ct.apelido, p.ct.banco, p.ct.loja, p)).join("")}${lin("Total", "", "", T, "total")}</tbody></table>`;
+    // movimentos
+    const cats2 = [...new Set(idx.map(cat))].sort();
+    $("#fcat").innerHTML = `<option value="__sem_saque">Todos (sem Pix Saque)</option><option value="__todos">Todos</option><option value="__saidas">Só saídas</option><option value="__entradas">Só entradas</option>` +
+      cats2.map((k) => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+    $("#fcat").value = cats2.includes(ui_b.categoria) || ui_b.categoria.startsWith("__") ? ui_b.categoria : "__sem_saque";
+    $("#fbusca").value = ui_b.busca;
+    const desenhaMov = () => {
+      const q = ui_b.busca.trim().toUpperCase(), fc = ui_b.categoria;
+      const sel = idx.filter((i) => {
+        const ca = cat(i), v = X.v[i];
+        if (fc === "__sem_saque" && ehSaque(i)) return false;
+        if (fc === "__saidas" && (v >= 0 || ehSaque(i))) return false;
+        if (fc === "__entradas" && (v < 0 || ehSaque(i))) return false;
+        if (!fc.startsWith("__") && ca !== fc) return false;
+        if (q && !(dic.memo[X.memo[i]].toUpperCase().includes(q) || dic.contraparte[X.contraparte[i]].toUpperCase().includes(q))) return false;
+        return true;
+      }).sort((a, b) => X.d[b] - X.d[a] || a - b);
+      const tot = sel.reduce((s2, i) => s2 + X.v[i], 0);
+      $("#movsub").textContent = `${sel.length} movimentos · soma ${brl(tot)}${sel.length > 400 ? " · mostrando os 400 mais recentes" : ""}`;
+      $("#tmov").innerHTML = `<table class="tab-mov"><thead><tr><th>Data</th><th>Conta</th><th>Tipo</th><th>Contraparte</th><th>Texto do banco</th><th>Valor</th></tr></thead><tbody>
+        ${sel.slice(0, 400).map((i) => { const ct = B.contas[X.c[i]], v = X.v[i]; return `<tr><td>${dataBR(X.d[i])}</td><td>${esc(ct.apelido)}</td>
+          <td>${esc(cat(i))}${X.interna[i] ? ' <span class="selo neutro">entre contas</span>' : ""}</td><td>${esc(dic.contraparte[X.contraparte[i]])}</td>
+          <td class="memo">${esc(dic.memo[X.memo[i]])}</td>
+          <td class="${v >= 0 ? "pos" : "neg"}">${brl(v)}</td></tr>`; }).join("")}</tbody></table>`;
+    };
+    $("#fcat").onchange = (e) => { ui_b.categoria = e.target.value; desenhaMov(); };
+    $("#fbusca").oninput = (e) => { ui_b.busca = e.target.value; desenhaMov(); };
+    desenhaMov();
+  }
+  function rotuloPeriodoCal() {
+    const anos = [...M.estado.anos].sort(), ms = [...M.estado.meses].sort((a, b) => a - b);
+    if (ms.length === 12) return anos.join(", ");
+    if (ms.length === 1) return `${MES_NOME[ms[0] - 1]}/${anos.join(", ")}`;
+    return `${ms.length} meses de ${anos.join(", ")}`;
+  }
+
   // ---------- montagem ----------
   const PAGINAS = {
     resumo: ["Painel de Resultados", paginaResumo],
@@ -519,6 +672,7 @@
     meta: ["Painel de Resultados – Atingir meta", paginaMeta],
     dre: ["Painel de Resultados – DRE mês a mês", paginaDre],
     dremes: ["Painel de Resultados – DRE real × meta", paginaDreMes],
+    bancos: ["Painel de Resultados – Bancos", paginaBancos],
   };
 
   function atualizar(manterMenu) {
@@ -547,5 +701,6 @@
   }
   window.addEventListener("hashchange", rota);
   $("#atualizado").innerHTML = `Dados de<br>${esc(M.D.gerado_em)}`;
+  $("#rodape-dados").textContent = `Dados atualizados em ${M.D.gerado_em}`;
   rota();
 })();

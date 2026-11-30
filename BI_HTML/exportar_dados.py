@@ -45,6 +45,19 @@ HAVING SUM(valor) <> 0
 ORDER BY 1
 """
 
+SQL_EXTRATO = """
+SELECT data::date, banco_nome, conta, coalesce(apelido, banco_nome || ' ' || conta), loja, coalesce(negocio, ''),
+       valor, categoria, coalesce(contraparte, ''), interna, memo
+FROM financeiro.vw_extrato
+ORDER BY data, id
+"""
+
+SQL_SALDOS = """
+SELECT s.data::date, s.banco, s.conta, s.tipo, s.saldo
+FROM financeiro.extrato_saldo s
+ORDER BY s.data
+"""
+
 SQL_GRUPOS = """
 SELECT grupo_dre, ordem, secao, agrupamento, ordem_agrupamento
 FROM financeiro.dim_grupo_dre
@@ -105,6 +118,32 @@ def main():
         orc["loja"].append(dic["loja"](loja))
         orc["v"].append(round(float(v or 0), 2))
 
+    # Extratos bancários (página Bancos). Se as tabelas ainda não existem, a página fica vazia.
+    ext, sal, contas = None, None, []
+    cur.execute("SELECT to_regclass('financeiro.vw_extrato')")
+    if cur.fetchone()[0] is not None:
+        idx_conta, dic_ext = {}, {c: Dicionario() for c in ("categoria", "contraparte", "memo")}
+        ext = {"d": [], "c": [], "v": [], "categoria": [], "contraparte": [], "memo": [], "interna": []}
+        cur.execute(SQL_EXTRATO)
+        for d, bnome, conta, apelido, loja, neg, v, cat, cp, interna, memo in cur:
+            k = (bnome, conta)
+            if k not in idx_conta:
+                idx_conta[k] = len(contas)
+                contas.append(dict(banco=bnome, conta=conta, apelido=apelido, loja=loja, negocio=neg))
+            ext["d"].append(dia(d)); ext["c"].append(idx_conta[k]); ext["v"].append(round(float(v), 2))
+            ext["categoria"].append(dic_ext["categoria"](cat)); ext["contraparte"].append(dic_ext["contraparte"](cp))
+            ext["memo"].append(dic_ext["memo"](memo)); ext["interna"].append(1 if interna else 0)
+        ext["dic"] = {c: dic_ext[c].valores for c in dic_ext}
+        cur.execute("SELECT banco, conta, CASE banco WHEN '0341' THEN 'Itaú' WHEN '0237' THEN 'Bradesco' ELSE banco END FROM financeiro.conta_bancaria")
+        nome_banco = {(b, c): n for b, c, n in cur}
+        sal = {"d": [], "c": [], "tipo": [], "saldo": []}
+        cur.execute(SQL_SALDOS)
+        for d, banco, conta, tipo, saldo in cur:
+            k = (nome_banco.get((banco, conta), banco), conta)
+            if k not in idx_conta:
+                continue
+            sal["d"].append(dia(d)); sal["c"].append(idx_conta[k]); sal["tipo"].append(tipo); sal["saldo"].append(round(float(saldo), 2))
+
     cur.execute(SQL_GRUPOS)
     grupos = [dict(grupo_dre=g, ordem=o, secao=s, agrupamento=a, ordem_agrupamento=oa)
               for g, o, s, a, oa in cur]
@@ -116,10 +155,13 @@ def main():
         "fato": fato,
         "orc": orc,
         "grupos_dre": grupos,
+        "bancos": {"contas": contas, "mov": ext, "saldos": sal} if ext is not None else None,
     }
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
     SAIDA.write_text("window.DADOS=" + texto + ";\n", encoding="utf-8")
+    if ext is not None:
+        print(f"Extratos: {len(ext['d'])} movimentos de {len(contas)} contas")
     print(f"BI HTML: {n:,} linhas da fato, {len(orc['d']):,} do orçamento "
           f"-> {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e6:.1f} MB)".replace(",", "."))
 
