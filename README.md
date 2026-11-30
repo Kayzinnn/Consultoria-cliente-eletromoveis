@@ -100,3 +100,19 @@ saida\      CSVs intermediários (fora do Git)
 
 **Novas fontes de venda (outro sistema)**
 - O formato é diferente, então precisa de um extrator novo em `src\` que gere os mesmos CSVs (`fato_venda`, `fato_venda_item`), com a coluna `loja`. O carregador e o banco não mudam.
+
+## Extratos bancários (OFX)
+
+Fonte independente da planilha de caixa: o que de fato entrou e saiu de cada conta.
+
+1. **Itaú:** exporte o extrato em **OFX** (Itaú Empresas: Conta corrente › Extrato › Salvar como OFX) e salve em `entrada\ofx\`.
+   **Bradesco:** salve o extrato em **PDF** do Net Empresa em `entrada\pdf\` (o script lê o PDF e confere o saldo linha a linha).
+2. Rode `python atualizar_extratos.py` (na primeira vez, `python criar_banco.py` antes, para criar as tabelas).
+
+- Cada arquivo substitui o período dele naquela conta: exportar o mês de novo não duplica.
+- As linhas de saldo do Itaú ("SALDO ANTERIOR", "SALDO TOTAL DISPONÍVEL DIA") viram `financeiro.extrato_saldo` e conferem a soma dia a dia. Se algum dia não bater, nada é gravado.
+- A loja vem de `config\contas_bancarias.csv` (banco;conta;loja;negocio;apelido). Conta nova sem linha nesse arquivo para a carga e mostra a linha a incluir.
+- `config\documentos_proprios.csv` marca transferências entre contas do grupo (`empresa`, pela raiz do CNPJ) e Pix para sócios (`socio`, pelo CPF).
+- Esses dois arquivos têm números de conta e CPF: ficam fora do git.
+- Análise: `financeiro.vw_extrato` (loja, categoria, contraparte, CPF/CNPJ e sugestão de conta pelas regras do caixa).
+- `python atualizar_extratos.py --sem-banco` só confere e gera `saida\extratos\extratos.csv`.

@@ -25,3 +25,9 @@ logs/
 # BI em HTML: arquivo gerado com os dados da cliente (nunca versionar)
 BI_HTML/site/dados/
 .wrangler/
+
+# Extratos bancários: contas e CPF/CNPJ ficam só na máquina
+config/contas_bancarias.csv
+config/documentos_proprios.csv
+*.ofx
+*.OFX
