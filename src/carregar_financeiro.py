@@ -91,6 +91,14 @@ def carregar_caixa(cur, d, forcar):
         if n != len(L) or abs(float(tot) - total) > 0.005:
             raise RuntimeError(f"Caixa: banco ({n} / {tot}) não bate com a planilha ({len(L)} / {total:.2f})")
         print(f"Caixa diário: carga {idc} — {m['nome']}: {len(D)} dias, {n} lançamentos")
+    # Planilha que saiu da pasta (ex.: versão antiga substituída por outra com nome diferente):
+    # tira do banco para não somar o mesmo caixa duas vezes. A pasta entrada é a fonte.
+    atuais = [m["nome"] for m in meta["arquivos"]]
+    cur.execute("SELECT arquivo, count(*) FROM fato_caixa_lancamento WHERE NOT (arquivo = ANY(%s)) GROUP BY arquivo", (atuais,))
+    for arq, n in cur.fetchall():
+        print(f"Caixa diário: {arq} não está mais na pasta — {n} lançamentos antigos removidos do banco")
+    cur.execute("DELETE FROM fato_caixa_lancamento WHERE NOT (arquivo = ANY(%s))", (atuais,))
+    cur.execute("DELETE FROM fato_caixa_dia WHERE NOT (arquivo = ANY(%s))", (atuais,))
 
 
 def carregar_regras_conta(cur):

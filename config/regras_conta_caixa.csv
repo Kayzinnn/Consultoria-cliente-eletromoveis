@@ -82,3 +82,12 @@ prioridade;padrao;conta;grupo_dre;entra_no_dre
 3;C[AÂ]MERAS? EVERARDO|EVERARDO;Manutenção e melhorias das lojas;Despesas de ocupação;1
 2;TRANSFER[EÊ]NCIA VER[OÔ]NICA;Despesas pessoais dos sócios;Não operacional - sócios;0
 3;REGINALDO|ILUMINA[CÇ][AÃ]O LJ MUC;Manutenção e melhorias das lojas;Despesas de ocupação;1
+5;ESMALTEC;Fornecedores de mercadoria;Compras de mercadoria;0
+4;NETFLIX|SPOTIFY|D[IÍ]ZIMO;Despesas pessoais dos sócios;Não operacional - sócios;0
+70;\mPOSTO\M|LAVAGEM;Veículos e combustível;Despesas logísticas;1
+70;\mFM\M|R[AÁ]DIO|ROGACIANO|DIVULGA|BRINDE|BAL[AÃ]O|APOIO CULTURAL;Marketing, brindes e eventos;Despesas administrativas;1
+70;CALCULADORA|PINCEL|CARTOLINA|VASSOURA|PANO DE CH[AÃ]O|COPO DESCART|\mVEJA\M|MERENDA;Despesas gerais;Despesas administrativas;1
+70;RECARGA CELULAR|CR[EÉ]DITO CELULAR;Ocupação (aluguel, energia, água, internet);Despesas de ocupação;1
+70;TORNEIRA|ESPELHO;Manutenção e melhorias das lojas;Despesas de ocupação;1
+70;MONTAGENS|MONTADOR;Fretes e entregas;Despesas logísticas;1
+70;DESCONTO M[AÁ]QUINA;Tarifas e encargos bancários;Despesas financeiras;1

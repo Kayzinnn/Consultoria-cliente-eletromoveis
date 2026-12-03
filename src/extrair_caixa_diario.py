@@ -65,7 +65,7 @@ def num(v):
 
 def q2(d): return d.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
-
+# Cria mapa de referências para fórmulas que na planilha tem somas 
 def refs_formula(f):
     """Células somadas por uma fórmula simples (=B3+B4, =SUM(B10:B29)). None = valor digitado/não analisável."""
     if not (isinstance(f, str) and f.startswith("=")):
@@ -83,7 +83,7 @@ def refs_formula(f):
             out.add((int(r1), ci(c1)))
     return out
 
-
+# cria mapa de entradas que é usado para mapear rótulos a entradas específicas
 def mapa_entradas():
     p = RAIZ / "config" / "mapa_entradas_caixa.csv"
     with open(p, encoding="utf-8") as f:
@@ -99,7 +99,7 @@ MEIO_TOKENS = [(r"\bBLU\b", "Cartão (Blu)"), (r"\bSTONE\b", "Cartão (Stone)"),
                (r"\b(CAIXA|CX)\b", "Banco (Caixa)"), (r"\bBNB\b", "Banco (BNB)"), (r"\bBANCO\b", "Banco"),
                (r"\b(DIN|DINHEIRO|ENT)\b", "Dinheiro/loja")]
 
-
+# mapeia a categoria de negócio com base no nome do arquivo
 def negocio_do_arquivo(arq: Path):
     return "ORTOBOM" if "ORTOBOM" in arq.name.upper() else "ELETROMÓVEIS"
 
@@ -145,6 +145,7 @@ def extrair(arq: Path, mapa):
             dia = dict(arquivo=arq.name, aba=ws.title, data=d.isoformat(), celula=f"{get_column_letter(col_v)}{r}")
             secao, ent, sai, ordem = "ENTRADA", Decimal(0), Decimal(0), 0
             pend = []          # lançamentos do bloco, para marcar se entram no total da planilha
+            lin_tot_ent, refs_sai = None, None
             ultima_loja = ""   # "BANCO" logo abaixo de "ENT.GRAÇA" é o banco da Graça
             rr = r + 1
             while rr <= maxr:
@@ -160,6 +161,8 @@ def extrair(arq: Path, mapa):
                         tipo_tot = "ENTRADA" if ru == "TOTAL ENTRADA" else "SAIDA"
                         dia["total_entrada" if tipo_tot == "ENTRADA" else "total_saida"] = nv
                         refs = refs_formula(fws.cell(rr, col_v).value)
+                        if tipo_tot == "ENTRADA": lin_tot_ent = rr
+                        else: refs_sai = refs
                         for x in pend:
                             if x["tipo"] == tipo_tot:
                                 x["entra_no_total"] = "1" if refs is None or x["_rc"] in refs else "0"
@@ -206,6 +209,15 @@ def extrair(arq: Path, mapa):
                     erros.append(f"{arq.name} {ws.title} {d}: bloco sem '{k}'"); dia[k] = Decimal(0)
             if q2(ent) != q2(dia["total_entrada"]):
                 erros.append(f"{arq.name} {d}: entradas somam {q2(ent)} mas Total Entrada = {q2(dia['total_entrada'])}")
+            if q2(sai) != q2(dia["total_saida"]) and refs_sai and lin_tot_ent:
+                # fórmula do Total de saída começando em cima, pegando linhas de entrada (ex.: =SUM(B129:B152)):
+                # se a diferença é exatamente o que ela pegou da parte de entradas, o erro é da fórmula, não dos lançamentos
+                extra = sum((num(grid.get(rc)) or Decimal(0) for rc in refs_sai if rc[0] <= lin_tot_ent
+                             and not isinstance(grid.get(rc), (str, datetime))), Decimal(0))
+                if extra and q2(sai + extra) == q2(dia["total_saida"]):
+                    avisos.append(f"{arq.name} {ws.title} {d}: a fórmula do 'Total de saída' soma também linhas de entrada "
+                                  f"(+{q2(extra)}); usei a soma das saídas ({q2(sai)}). Corrigir a fórmula na planilha.")
+                    dia["total_saida"] = q2(sai)
             if q2(sai) != q2(dia["total_saida"]):
                 erros.append(f"{arq.name} {d}: saídas somam {q2(sai)} mas Total de saída = {q2(dia['total_saida'])}")
             dia["saldo_final_recalculado"] = q2(dia["saldo_inicial"] + dia["total_entrada"] - dia["total_saida"])
